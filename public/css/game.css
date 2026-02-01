@@ -1,0 +1,594 @@
+/* Language Detective: Global Mystery - Game Styles */
+
+:root {
+    --primary: #2b5ea7;
+    --secondary: #e63946;
+    --accent: #f4a261;
+    --dark: #1a1a2e;
+    --darker: #0f0f1a;
+    --light: #e8e8e8;
+    --success: #2a9d8f;
+    --warning: #e9c46a;
+    --danger: #e63946;
+    --text: #ffffff;
+    --text-dim: #8a8a9a;
+    --panel-bg: rgba(26, 26, 46, 0.95);
+    --panel-border: rgba(255, 255, 255, 0.1);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background-color: var(--darker);
+    overflow: hidden;
+    font-family: 'Courier New', monospace;
+    color: var(--text);
+}
+
+#game-container {
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+#game-container canvas {
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+}
+
+/* ===== UI Overlay ===== */
+#ui-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    pointer-events: none;
+    z-index: 100;
+    padding: 12px 16px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+#ui-overlay > * {
+    pointer-events: auto;
+}
+
+/* Timer Bar */
+#timer-bar {
+    flex: 1;
+    max-width: 300px;
+    height: 28px;
+    background: var(--dark);
+    border: 2px solid var(--panel-border);
+    border-radius: 4px;
+    position: relative;
+    overflow: hidden;
+}
+
+#timer-fill {
+    height: 100%;
+    width: 100%;
+    background: linear-gradient(90deg, var(--success), var(--success));
+    transition: width 1s linear, background 0.5s;
+    border-radius: 2px;
+}
+
+#timer-fill.warning {
+    background: linear-gradient(90deg, var(--warning), var(--accent));
+}
+
+#timer-fill.danger {
+    background: linear-gradient(90deg, var(--danger), #ff4444);
+    animation: pulse-danger 0.5s ease-in-out infinite alternate;
+}
+
+@keyframes pulse-danger {
+    from { opacity: 0.8; }
+    to { opacity: 1; }
+}
+
+#timer-text {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 13px;
+    font-weight: bold;
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.8);
+    letter-spacing: 1px;
+}
+
+/* Score Display */
+#score-display {
+    background: var(--panel-bg);
+    border: 2px solid var(--accent);
+    border-radius: 4px;
+    padding: 4px 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 80px;
+}
+
+#score-label {
+    font-size: 9px;
+    color: var(--accent);
+    letter-spacing: 2px;
+}
+
+#score-value {
+    font-size: 18px;
+    font-weight: bold;
+    color: var(--text);
+}
+
+/* Notebook Button */
+#notebook-btn {
+    background: var(--panel-bg);
+    border: 2px solid var(--warning);
+    border-radius: 4px;
+    padding: 6px 10px;
+    font-size: 18px;
+    cursor: pointer;
+    transition: transform 0.15s, border-color 0.15s;
+}
+
+#notebook-btn:hover {
+    transform: scale(1.1);
+    border-color: var(--accent);
+}
+
+/* ===== Modals ===== */
+.modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.7);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 200;
+}
+
+.modal-content {
+    background: var(--panel-bg);
+    border: 2px solid var(--panel-border);
+    border-radius: 8px;
+    padding: 24px;
+    max-width: 600px;
+    width: 90%;
+    max-height: 80vh;
+    overflow-y: auto;
+}
+
+/* Speech Challenge Modal */
+.speech-challenge {
+    text-align: center;
+}
+
+#speech-npc-portrait {
+    width: 80px;
+    height: 80px;
+    margin: 0 auto 12px;
+    border-radius: 50%;
+    border: 3px solid var(--accent);
+    background: var(--dark);
+    image-rendering: pixelated;
+}
+
+#speech-npc-name {
+    font-size: 14px;
+    color: var(--accent);
+    margin-bottom: 16px;
+    letter-spacing: 1px;
+}
+
+#speech-prompt-foreign {
+    font-size: 22px;
+    color: var(--text);
+    margin-bottom: 8px;
+    font-weight: bold;
+    line-height: 1.4;
+}
+
+#speech-prompt-english {
+    font-size: 14px;
+    color: var(--text-dim);
+    margin-bottom: 8px;
+    font-style: italic;
+}
+
+#speech-phonetic {
+    font-size: 13px;
+    color: var(--success);
+    margin-bottom: 20px;
+    letter-spacing: 1px;
+}
+
+#speech-accuracy-bar {
+    width: 100%;
+    height: 24px;
+    background: var(--dark);
+    border-radius: 4px;
+    position: relative;
+    margin-bottom: 20px;
+    border: 1px solid var(--panel-border);
+}
+
+#speech-accuracy-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--success);
+    border-radius: 3px;
+    transition: width 0.3s ease;
+}
+
+#speech-accuracy-text {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 11px;
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.8);
+}
+
+#speech-controls {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    margin-bottom: 16px;
+}
+
+#speech-controls button {
+    padding: 10px 20px;
+    border: 2px solid var(--panel-border);
+    border-radius: 4px;
+    background: var(--dark);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 13px;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+}
+
+#speech-controls button:hover {
+    border-color: var(--accent);
+    background: rgba(244, 162, 97, 0.1);
+}
+
+#speech-speak-btn {
+    border-color: var(--secondary) !important;
+}
+
+#speech-speak-btn:hover {
+    border-color: var(--secondary) !important;
+    background: rgba(230, 57, 70, 0.15) !important;
+}
+
+#speech-speak-btn.listening {
+    border-color: var(--success) !important;
+    background: rgba(42, 157, 143, 0.2) !important;
+    animation: pulse-mic 1s ease-in-out infinite alternate;
+}
+
+@keyframes pulse-mic {
+    from { box-shadow: 0 0 5px rgba(42, 157, 143, 0.3); }
+    to { box-shadow: 0 0 20px rgba(42, 157, 143, 0.6); }
+}
+
+#speech-feedback {
+    font-size: 14px;
+    min-height: 24px;
+    color: var(--text-dim);
+}
+
+#speech-feedback.success {
+    color: var(--success);
+}
+
+#speech-feedback.fail {
+    color: var(--danger);
+}
+
+/* Notebook Modal */
+.notebook {
+    border-color: var(--warning);
+}
+
+.notebook h2 {
+    color: var(--warning);
+    margin-bottom: 16px;
+    letter-spacing: 2px;
+    font-size: 18px;
+}
+
+#notebook-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.tab {
+    flex: 1;
+    padding: 8px;
+    border: 1px solid var(--panel-border);
+    border-radius: 4px;
+    background: var(--dark);
+    color: var(--text-dim);
+    font-family: inherit;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.15s;
+}
+
+.tab.active {
+    background: var(--warning);
+    color: var(--dark);
+    border-color: var(--warning);
+    font-weight: bold;
+}
+
+.tab-content {
+    display: none;
+    min-height: 200px;
+}
+
+.tab-content.active {
+    display: block;
+}
+
+.tab-content ul {
+    list-style: none;
+    padding: 0;
+}
+
+.tab-content li {
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--panel-border);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.tab-content li:last-child {
+    border-bottom: none;
+}
+
+.tab-content li .clue-category {
+    color: var(--accent);
+    font-weight: bold;
+    text-transform: uppercase;
+    font-size: 10px;
+    display: block;
+    margin-bottom: 2px;
+    letter-spacing: 1px;
+}
+
+/* Suspect Sketch */
+#suspect-sketch {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px;
+}
+
+#sketch-silhouette {
+    width: 150px;
+    height: 200px;
+    background: var(--dark);
+    border: 2px dashed var(--panel-border);
+    border-radius: 8px;
+    margin-bottom: 16px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: var(--text-dim);
+    font-size: 12px;
+}
+
+#sketch-details {
+    width: 100%;
+    text-align: left;
+}
+
+#notebook-close {
+    margin-top: 16px;
+    width: 100%;
+    padding: 10px;
+    border: 2px solid var(--warning);
+    border-radius: 4px;
+    background: transparent;
+    color: var(--warning);
+    font-family: inherit;
+    font-size: 13px;
+    cursor: pointer;
+    transition: background 0.15s;
+}
+
+#notebook-close:hover {
+    background: rgba(233, 196, 106, 0.1);
+}
+
+/* ===== Dialog Box ===== */
+#dialog-box {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 90%;
+    max-width: 700px;
+    background: var(--panel-bg);
+    border: 2px solid var(--panel-border);
+    border-radius: 8px;
+    padding: 16px 20px;
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    z-index: 150;
+}
+
+#dialog-portrait {
+    width: 64px;
+    height: 64px;
+    border-radius: 4px;
+    border: 2px solid var(--accent);
+    background: var(--dark);
+    flex-shrink: 0;
+    image-rendering: pixelated;
+}
+
+#dialog-content {
+    flex: 1;
+}
+
+#dialog-name {
+    font-size: 13px;
+    color: var(--accent);
+    margin-bottom: 6px;
+    font-weight: bold;
+    letter-spacing: 1px;
+}
+
+#dialog-text {
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--light);
+}
+
+#dialog-advance {
+    position: absolute;
+    bottom: 8px;
+    right: 12px;
+    color: var(--text-dim);
+    font-size: 12px;
+    animation: bounce-arrow 0.8s ease-in-out infinite alternate;
+}
+
+@keyframes bounce-arrow {
+    from { transform: translateY(0); }
+    to { transform: translateY(4px); }
+}
+
+/* ===== Accusation Modal ===== */
+.accusation h2 {
+    color: var(--secondary);
+    margin-bottom: 8px;
+}
+
+.accusation p {
+    color: var(--text-dim);
+    margin-bottom: 20px;
+    font-size: 13px;
+}
+
+#suspect-lineup {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.suspect-card {
+    background: var(--dark);
+    border: 2px solid var(--panel-border);
+    border-radius: 8px;
+    padding: 12px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.15s, transform 0.15s;
+}
+
+.suspect-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+}
+
+.suspect-card.selected {
+    border-color: var(--secondary);
+    background: rgba(230, 57, 70, 0.1);
+}
+
+.suspect-card .suspect-img {
+    width: 64px;
+    height: 80px;
+    margin: 0 auto 8px;
+    background: var(--darker);
+    border-radius: 4px;
+    image-rendering: pixelated;
+}
+
+.suspect-card .suspect-name {
+    font-size: 11px;
+    color: var(--text-dim);
+}
+
+#accuse-btn {
+    width: 100%;
+    padding: 12px;
+    border: 2px solid var(--secondary);
+    border-radius: 4px;
+    background: var(--secondary);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    letter-spacing: 2px;
+    transition: opacity 0.15s;
+}
+
+#accuse-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+#accuse-btn:not(:disabled):hover {
+    opacity: 0.9;
+}
+
+/* ===== Proximity Indicator ===== */
+.proximity-hint {
+    position: absolute;
+    background: var(--panel-bg);
+    border: 1px solid var(--accent);
+    border-radius: 4px;
+    padding: 4px 10px;
+    font-size: 11px;
+    color: var(--accent);
+    white-space: nowrap;
+    pointer-events: none;
+    z-index: 50;
+    animation: fade-in 0.2s ease;
+}
+
+@keyframes fade-in {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* ===== Utility ===== */
+.hidden {
+    display: none !important;
+}
+
+/* ===== Scrollbar ===== */
+::-webkit-scrollbar {
+    width: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--dark);
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--text-dim);
+    border-radius: 3px;
+}

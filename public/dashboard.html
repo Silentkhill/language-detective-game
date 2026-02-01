@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Language Detective — Teacher Dashboard</title>
+    <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+    <header>
+        <div class="header-left">
+            <h1>LANGUAGE DETECTIVE</h1>
+            <span class="badge">TEACHER DASHBOARD</span>
+        </div>
+        <div class="header-right">
+            <span id="teacher-name">Teacher</span>
+            <button id="logout-btn">Logout</button>
+        </div>
+    </header>
+
+    <main>
+        <!-- Class Management -->
+        <section class="panel" id="class-panel">
+            <div class="panel-header">
+                <h2>My Class</h2>
+                <button id="create-class-btn" class="btn-accent">+ Create Class</button>
+            </div>
+
+            <div id="class-info" class="class-info">
+                <div class="info-row">
+                    <span class="label">Class Code:</span>
+                    <span id="class-code" class="value code">DEMO-001</span>
+                </div>
+                <div class="info-row">
+                    <span class="label">Target Language:</span>
+                    <span id="target-lang" class="value">French (fr-FR)</span>
+                </div>
+                <div class="info-row">
+                    <span class="label">Students:</span>
+                    <span id="student-count" class="value">0</span>
+                </div>
+            </div>
+
+            <!-- Class Settings -->
+            <div id="class-settings" class="settings-form">
+                <h3>Class Settings</h3>
+                <div class="form-row">
+                    <label for="setting-language">Target Language</label>
+                    <select id="setting-language">
+                        <option value="fr-FR">French</option>
+                        <option value="es-MX">Spanish</option>
+                        <option value="ja-JP">Japanese</option>
+                        <option value="it-IT">Italian</option>
+                        <option value="de-DE">German</option>
+                        <option value="ko-KR">Korean</option>
+                        <option value="ar-SA">Arabic</option>
+                        <option value="en-AU">English (AU)</option>
+                    </select>
+                </div>
+                <div class="form-row">
+                    <label for="setting-accuracy">Accuracy Threshold</label>
+                    <input type="range" id="setting-accuracy" min="30" max="90" value="60">
+                    <span id="accuracy-value">60%</span>
+                </div>
+                <div class="form-row">
+                    <label for="setting-complexity">Phrase Complexity</label>
+                    <select id="setting-complexity">
+                        <option value="word">Single Words</option>
+                        <option value="phrase">Short Phrases</option>
+                        <option value="sentence" selected>Full Sentences</option>
+                    </select>
+                </div>
+                <div class="form-row">
+                    <label for="setting-practice">Allow Practice Mode</label>
+                    <input type="checkbox" id="setting-practice" checked>
+                </div>
+                <div class="form-row">
+                    <label for="setting-timer">Timer Multiplier</label>
+                    <select id="setting-timer">
+                        <option value="0.5">0.5x (Harder)</option>
+                        <option value="0.75">0.75x</option>
+                        <option value="1.0" selected>1.0x (Normal)</option>
+                        <option value="1.5">1.5x</option>
+                        <option value="2.0">2.0x (Easier)</option>
+                    </select>
+                </div>
+                <button id="save-settings-btn" class="btn-primary">Save Settings</button>
+            </div>
+        </section>
+
+        <!-- Student Overview -->
+        <section class="panel" id="students-panel">
+            <div class="panel-header">
+                <h2>Student Overview</h2>
+            </div>
+
+            <table id="students-table">
+                <thead>
+                    <tr>
+                        <th>Student</th>
+                        <th>CEFR Level</th>
+                        <th>Cases Done</th>
+                        <th>Avg Accuracy</th>
+                        <th>Last Active</th>
+                        <th>Concerns</th>
+                    </tr>
+                </thead>
+                <tbody id="students-body">
+                    <!-- Populated by JS -->
+                    <tr class="empty-row">
+                        <td colspan="6">No students have joined yet. Share the class code to get started.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <!-- Areas of Concern -->
+        <section class="panel" id="concerns-panel">
+            <div class="panel-header">
+                <h2>Areas of Concern</h2>
+                <span class="concern-count" id="concern-count">0</span>
+            </div>
+
+            <div id="concerns-list">
+                <p class="empty-state">No concerns detected. All students are progressing well.</p>
+            </div>
+        </section>
+
+        <!-- Class Stats -->
+        <section class="panel" id="stats-panel">
+            <div class="panel-header">
+                <h2>Class Statistics</h2>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value" id="stat-avg-cefr">—</div>
+                    <div class="stat-label">Avg CEFR Level</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="stat-total-cases">0</div>
+                    <div class="stat-label">Total Cases Played</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="stat-avg-accuracy">—</div>
+                    <div class="stat-label">Avg Accuracy</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="stat-win-rate">—</div>
+                    <div class="stat-label">Case Win Rate</div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="js/firebase-config.js"></script>
+    <script src="js/dashboard.js"></script>
+</body>
+</html>

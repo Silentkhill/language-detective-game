@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Language Detective — Login</title>
+    <link rel="stylesheet" href="css/login.css">
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-header">
+            <h1>LANGUAGE DETECTIVE</h1>
+            <h2>GLOBAL MYSTERY</h2>
+        </div>
+
+        <div class="login-card">
+            <div class="role-tabs">
+                <button class="role-tab active" data-role="student">Student</button>
+                <button class="role-tab" data-role="teacher">Teacher</button>
+            </div>
+
+            <!-- Student Login -->
+            <form id="student-form" class="login-form active">
+                <div class="form-group">
+                    <label for="student-name">Your Name</label>
+                    <input type="text" id="student-name" placeholder="Enter your name" required>
+                </div>
+                <div class="form-group">
+                    <label for="class-code">Class Code</label>
+                    <input type="text" id="class-code" placeholder="Enter class code" required>
+                </div>
+                <button type="submit" class="btn-primary">Start Playing</button>
+            </form>
+
+            <!-- Teacher Login -->
+            <form id="teacher-form" class="login-form">
+                <div class="form-group">
+                    <label for="teacher-email">Email</label>
+                    <input type="email" id="teacher-email" placeholder="teacher@school.edu" required>
+                </div>
+                <div class="form-group">
+                    <label for="teacher-password">Password</label>
+                    <input type="password" id="teacher-password" placeholder="Password" required>
+                </div>
+                <button type="submit" class="btn-primary">Sign In</button>
+                <p class="form-note">Don't have an account? <a href="#" id="register-link">Register</a></p>
+            </form>
+
+            <div id="login-error" class="error-msg hidden"></div>
+        </div>
+
+        <p class="footer-note">Best experienced in Google Chrome with a microphone</p>
+    </div>
+
+    <script src="js/firebase-config.js"></script>
+    <script src="js/auth.js"></script>
+</body>
+</html>

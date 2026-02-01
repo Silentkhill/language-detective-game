@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Language Detective: Global Mystery</title>
+    <link rel="stylesheet" href="css/game.css">
+    <script src="https://cdn.jsdelivr.net/npm/phaser@3.60.0/dist/phaser.min.js"></script>
+</head>
+<body>
+    <div id="game-container"></div>
+
+    <!-- Game UI Overlay (managed outside Phaser for easier HTML integration) -->
+    <div id="ui-overlay" class="hidden">
+        <!-- Timer -->
+        <div id="timer-bar">
+            <div id="timer-fill"></div>
+            <span id="timer-text">10:00</span>
+        </div>
+
+        <!-- Score -->
+        <div id="score-display">
+            <span id="score-label">SCORE</span>
+            <span id="score-value">0</span>
+        </div>
+
+        <!-- Clue Notebook Button -->
+        <button id="notebook-btn" title="Clue Notebook (N)">📓</button>
+    </div>
+
+    <!-- Speech Challenge Modal -->
+    <div id="speech-modal" class="modal hidden">
+        <div class="modal-content speech-challenge">
+            <div id="speech-npc-portrait"></div>
+            <div id="speech-npc-name"></div>
+            <div id="speech-prompt-foreign"></div>
+            <div id="speech-prompt-english"></div>
+            <div id="speech-phonetic"></div>
+            <div id="speech-accuracy-bar">
+                <div id="speech-accuracy-fill"></div>
+                <span id="speech-accuracy-text">Accuracy needed: 60%</span>
+            </div>
+            <div id="speech-controls">
+                <button id="speech-practice-btn">Practice (P)</button>
+                <button id="speech-speak-btn">🎤 Hold SPACE to speak</button>
+            </div>
+            <div id="speech-feedback"></div>
+        </div>
+    </div>
+
+    <!-- Clue Notebook Modal -->
+    <div id="notebook-modal" class="modal hidden">
+        <div class="modal-content notebook">
+            <h2>Clue Notebook</h2>
+            <div id="notebook-tabs">
+                <button class="tab active" data-tab="appearance">Appearance</button>
+                <button class="tab" data-tab="destinations">Trail</button>
+                <button class="tab" data-tab="sketch">Suspect Sketch</button>
+            </div>
+            <div id="notebook-appearance" class="tab-content active">
+                <ul id="appearance-clues"></ul>
+            </div>
+            <div id="notebook-destinations" class="tab-content">
+                <ul id="destination-clues"></ul>
+            </div>
+            <div id="notebook-sketch" class="tab-content">
+                <div id="suspect-sketch">
+                    <div id="sketch-silhouette"></div>
+                    <div id="sketch-details"></div>
+                </div>
+            </div>
+            <button id="notebook-close">Close (N)</button>
+        </div>
+    </div>
+
+    <!-- Dialog Box -->
+    <div id="dialog-box" class="hidden">
+        <div id="dialog-portrait"></div>
+        <div id="dialog-content">
+            <div id="dialog-name"></div>
+            <div id="dialog-text"></div>
+        </div>
+        <div id="dialog-advance">▼</div>
+    </div>
+
+    <!-- Accusation Modal -->
+    <div id="accusation-modal" class="modal hidden">
+        <div class="modal-content accusation">
+            <h2>Identify the Suspect!</h2>
+            <p>Based on your clues, which suspect is the criminal?</p>
+            <div id="suspect-lineup"></div>
+            <button id="accuse-btn" disabled>Accuse!</button>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/firebase-config.js"></script>
+    <script src="js/game/data/cities.js"></script>
+    <script src="js/game/data/criminals.js"></script>
+    <script src="js/game/data/phrases.js"></script>
+    <script src="js/game/systems/SpeechSystem.js"></script>
+    <script src="js/game/systems/CaseGenerator.js"></script>
+    <script src="js/game/systems/ClueManager.js"></script>
+    <script src="js/game/systems/TimerSystem.js"></script>
+    <script src="js/game/systems/ScoreSystem.js"></script>
+    <script src="js/game/systems/CEFRTracker.js"></script>
+    <script src="js/game/entities/Player.js"></script>
+    <script src="js/game/entities/NPC.js"></script>
+    <script src="js/game/scenes/BootScene.js"></script>
+    <script src="js/game/scenes/IntroScene.js"></script>
+    <script src="js/game/scenes/MapScene.js"></script>
+    <script src="js/game/scenes/CityScene.js"></script>
+    <script src="js/game/scenes/DialogScene.js"></script>
+    <script src="js/game/scenes/NotebookScene.js"></script>
+    <script src="js/game/scenes/AccusationScene.js"></script>
+    <script src="js/game/scenes/ResultScene.js"></script>
+    <script src="js/game/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "name": "language-detective-game",
+  "version": "2.0.0",
+  "description": "Educational 2D adventure game where students chase criminals across the world by speaking foreign languages to NPCs.",
+  "private": true,
+  "scripts": {
+    "dev": "npx serve public -l 3000",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": ["education", "language-learning", "phaser3", "game"],
+  "license": "ISC",
+  "dependencies": {}
+}
