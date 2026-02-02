@@ -2,6 +2,8 @@
  * City Scene
  * The main exploration scene where the player walks around with WASD,
  * encounters NPCs, and triggers dialog/language challenges.
+ * Uses CityMapGenerator for rich procedural maps with collision.
+ * Integrates AudioSystem and TouchControls.
  */
 
 class CityScene extends Phaser.Scene {
@@ -25,8 +27,9 @@ class CityScene extends Phaser.Scene {
         const mapWidth = 800;
         const mapHeight = 600;
 
-        // ===== Generate City Map =====
-        this._generateCityMap(cityData, mapWidth, mapHeight);
+        // ===== Generate Rich City Map with Collision =====
+        const mapResult = CityMapGenerator.generate(this, cityKey, cityData);
+        this.mapColliders = mapResult.colliders;
 
         // ===== City Name Banner =====
         this.add.text(400, 20, `${cityData.name}, ${cityData.country}`, {
@@ -49,6 +52,11 @@ class CityScene extends Phaser.Scene {
         // ===== Player =====
         this.player = new Player(this, mapWidth / 2, mapHeight - 80);
 
+        // Add collision between player and map buildings/walls
+        if (this.mapColliders) {
+            this.physics.add.collider(this.player.sprite, this.mapColliders);
+        }
+
         // ===== NPCs =====
         this.npcs = [];
         for (const npcData of cityData.npcs) {
@@ -56,9 +64,19 @@ class CityScene extends Phaser.Scene {
             this.npcs.push(npc);
         }
 
-        // ===== Player interaction callback =====
+        // ===== Player interaction callbacks =====
         this.player.onInteract = () => this._handleInteraction();
         this.player.onNotebook = () => this._toggleNotebook();
+
+        // ===== Touch Controls integration =====
+        if (window.touchControls && touchControls.isTouchDevice) {
+            touchControls.onInteract = () => this._handleInteraction();
+            touchControls.onNotebook = () => this._toggleNotebook();
+            touchControls.onPractice = () => {
+                const practiceBtn = document.getElementById('speech-practice-btn');
+                if (practiceBtn) practiceBtn.click();
+            };
+        }
 
         // ===== Back to Map button =====
         const backBtn = this.add.text(70, 570, '[ ← Back to Map ]', {
@@ -72,12 +90,17 @@ class CityScene extends Phaser.Scene {
         backBtn.on('pointerover', () => backBtn.setColor('#f4a261'));
         backBtn.on('pointerout', () => backBtn.setColor('#8a8a9a'));
         backBtn.on('pointerdown', () => {
+            audioSystem.playClick();
             this._cleanup();
             this.scene.start('MapScene');
         });
 
         // ===== Controls hint =====
-        this.add.text(400, 580, 'WASD: Move  |  E: Talk  |  N: Notebook', {
+        const controlsText = (touchControls?.isTouchDevice)
+            ? 'Joystick: Move  |  E: Talk  |  N: Notebook'
+            : 'WASD: Move  |  E: Talk  |  N: Notebook';
+
+        this.add.text(400, 580, controlsText, {
             fontSize: '9px',
             fontFamily: 'Courier New',
             color: '#555566',
@@ -89,13 +112,49 @@ class CityScene extends Phaser.Scene {
         this.isInDialog = false;
         this.currentNPC = null;
 
+        // Save session periodically
+        this._saveInterval = this.time.addEvent({
+            delay: 30000, // every 30 seconds
+            callback: () => progressManager.saveSession(),
+            loop: true
+        });
+
+        // Play travel sound
+        audioSystem.playTravel();
+
         // Fade in
         this.cameras.main.fadeIn(400);
     }
 
     update() {
         if (this.isInDialog) return;
+
         if (this.player) {
+            // Apply touch controls movement if on touch device
+            if (window.touchControls && touchControls.isTouchDevice) {
+                const move = touchControls.getMovement();
+                if (move.x !== 0 || move.y !== 0) {
+                    this.player.sprite.body.setVelocity(
+                        move.x * this.player.speed,
+                        move.y * this.player.speed
+                    );
+                    // Determine direction for animation
+                    if (Math.abs(move.x) > Math.abs(move.y)) {
+                        this.player.direction = move.x < 0 ? 'left' : 'right';
+                    } else {
+                        this.player.direction = move.y < 0 ? 'up' : 'down';
+                    }
+                    this.player.sprite.anims.play(`player_${this.player.direction}`, true);
+                    this.player.isMoving = true;
+                } else if (!this.player.cursors.left.isDown && !this.player.cursors.right.isDown &&
+                           !this.player.cursors.up.isDown && !this.player.cursors.down.isDown) {
+                    // Only stop if keyboard isn't being used either
+                    this.player.sprite.body.setVelocity(0);
+                    this.player.sprite.anims.play(`player_idle_${this.player.direction}`, true);
+                    this.player.isMoving = false;
+                }
+            }
+
             this.player.update();
 
             // Check NPC proximity
@@ -111,7 +170,6 @@ class CityScene extends Phaser.Scene {
     _handleInteraction() {
         if (this.isInDialog) return;
 
-        // Find the closest NPC that's in range
         const nearbyNPC = this.npcs.find(npc => npc.isNearPlayer);
         if (!nearbyNPC) return;
 
@@ -119,10 +177,11 @@ class CityScene extends Phaser.Scene {
         this.currentNPC = nearbyNPC;
         this.player.freeze();
 
+        audioSystem.playDialogOpen();
+
         const isCorrect = GameState.isCorrectCity;
         const dialog = nearbyNPC.getDialog(isCorrect);
 
-        // Start dialog sequence
         this._startDialog(nearbyNPC, dialog, isCorrect);
     }
 
@@ -137,12 +196,10 @@ class CityScene extends Phaser.Scene {
         dialogBox.classList.remove('hidden');
         dialogName.textContent = `${npc.name} — ${npc.role}`;
 
-        // Dialog sequence
         const sequence = [dialog.greeting];
 
         if (isCorrectCity && dialog.hasInfo) {
             sequence.push(dialog.mainText);
-            // Clues will be given after language challenge
         } else {
             sequence.push(dialog.mainText);
         }
@@ -152,34 +209,50 @@ class CityScene extends Phaser.Scene {
 
         const advanceDialog = () => {
             step++;
+            audioSystem.playDialogAdvance();
+
             if (step < sequence.length) {
                 dialogText.textContent = sequence[step];
             } else {
-                // Dialog text complete
                 dialogBox.classList.add('hidden');
 
                 if (isCorrectCity && dialog.hasInfo && !npc.hasBeenTalkedTo) {
-                    // Launch language challenge before giving clue
                     this._startLanguageChallenge(npc, dialog);
                 } else {
-                    // No clue to give — end dialog
                     npc.markTalkedTo();
                     this._endDialog();
                 }
             }
         };
 
-        // Advance on click, ENTER, or SPACE
-        this._dialogAdvance = advanceDialog;
-        this.input.keyboard.once('keydown-ENTER', advanceDialog);
-        this.input.keyboard.once('keydown-SPACE', advanceDialog);
-        dialogBox.addEventListener('click', advanceDialog, { once: true });
+        // Remove previous listeners to avoid stacking
+        this._cleanupDialogListeners();
+
+        this._dialogClickHandler = () => advanceDialog();
+        this._dialogKeyHandler = (e) => {
+            if (e.key === 'Enter' || e.key === ' ') advanceDialog();
+        };
+
+        dialogBox.addEventListener('click', this._dialogClickHandler);
+        document.addEventListener('keydown', this._dialogKeyHandler);
+    }
+
+    _cleanupDialogListeners() {
+        const dialogBox = document.getElementById('dialog-box');
+        if (this._dialogClickHandler) {
+            dialogBox?.removeEventListener('click', this._dialogClickHandler);
+        }
+        if (this._dialogKeyHandler) {
+            document.removeEventListener('keydown', this._dialogKeyHandler);
+        }
     }
 
     /**
      * Start language challenge (the Language Gate)
      */
     _startLanguageChallenge(npc, dialog) {
+        this._cleanupDialogListeners();
+
         const cityData = CITIES[GameState.currentCity];
         const langCode = cityData.speechCode;
         const difficulty = GameState.currentCase.difficulty;
@@ -187,7 +260,6 @@ class CityScene extends Phaser.Scene {
         const phrase = getRandomPhrase(langCode, complexity);
 
         if (!phrase) {
-            // Fallback — skip challenge, give clue directly
             this._giveClues(npc, dialog);
             return;
         }
@@ -197,7 +269,6 @@ class CityScene extends Phaser.Scene {
             GameState.settings.accuracyThreshold
         );
 
-        // Show speech modal
         const modal = document.getElementById('speech-modal');
         const foreignEl = document.getElementById('speech-prompt-foreign');
         const englishEl = document.getElementById('speech-prompt-english');
@@ -216,37 +287,45 @@ class CityScene extends Phaser.Scene {
         phoneticEl.textContent = `Pronunciation: ${phrase.phonetic}`;
         accuracyText.textContent = `Accuracy needed: ${threshold}%`;
         accuracyFill.style.width = '0%';
+        accuracyFill.style.background = 'var(--success)';
         feedbackEl.textContent = '';
         feedbackEl.className = '';
 
         let usedPractice = false;
+        let challengeComplete = false;
 
         // Practice button
-        practiceBtn.onclick = () => {
+        const handlePractice = () => {
             if (!GameState.settings.allowPracticeMode) {
                 feedbackEl.textContent = 'Practice mode is disabled for this class.';
                 return;
             }
             usedPractice = true;
             timerSystem.pause();
+            audioSystem.playClick();
             feedbackEl.textContent = `Listen and repeat: "${phrase.foreign}" (${phrase.phonetic})`;
             feedbackEl.className = '';
 
-            // Simulate practice — in a full version, could use TTS
             setTimeout(() => {
                 feedbackEl.textContent = 'Now try saying it! Press the mic button when ready.';
                 timerSystem.resume();
             }, 3000);
         };
 
+        practiceBtn.onclick = handlePractice;
+
         // Speak button
         const handleSpeech = () => {
+            if (challengeComplete) return;
+
             if (!speechSystem.isSupported) {
-                // Fallback for browsers without speech recognition
                 feedbackEl.textContent = 'Speech not supported — challenge passed!';
                 feedbackEl.className = 'success';
+                audioSystem.playSuccess();
+                challengeComplete = true;
                 setTimeout(() => {
                     modal.classList.add('hidden');
+                    this._cleanupSpeechListeners();
                     this._giveClues(npc, dialog);
                 }, 1000);
                 return;
@@ -271,12 +350,10 @@ class CityScene extends Phaser.Scene {
                     phrase.foreign
                 );
 
-                // Update accuracy bar
                 accuracyFill.style.width = `${accuracy}%`;
                 accuracyFill.style.background = accuracy >= threshold
                     ? 'var(--success)' : 'var(--danger)';
 
-                // Record attempt
                 cefrTracker.recordAttempt(langCode, {
                     accuracy,
                     complexity: phrase.difficulty,
@@ -295,9 +372,10 @@ class CityScene extends Phaser.Scene {
                 });
 
                 if (accuracy >= threshold) {
-                    // Success!
                     feedbackEl.textContent = `Excellent! ${accuracy}% accuracy!`;
                     feedbackEl.className = 'success';
+                    audioSystem.playSuccess();
+                    challengeComplete = true;
 
                     scoreSystem.award('Language challenge passed',
                         usedPractice
@@ -305,21 +383,22 @@ class CityScene extends Phaser.Scene {
                             : ScoreSystem.POINTS.LANGUAGE_CHALLENGE_PASS
                     );
 
-                    // Bonus time
                     timerSystem.addTime(15);
+                    audioSystem.playBonusTime();
 
                     setTimeout(() => {
                         modal.classList.add('hidden');
+                        this._cleanupSpeechListeners();
                         this._giveClues(npc, dialog);
                     }, 1200);
                 } else if (accuracy >= threshold - 15) {
-                    // Close — try again
                     feedbackEl.textContent = `Almost! ${accuracy}% — need ${threshold}%. Try again!`;
                     feedbackEl.className = 'fail';
+                    audioSystem.playFail();
                 } else {
-                    // Too low
                     feedbackEl.textContent = `${accuracy}% — not quite. Try practicing first!`;
                     feedbackEl.className = 'fail';
+                    audioSystem.playFail();
                 }
             };
 
@@ -333,16 +412,23 @@ class CityScene extends Phaser.Scene {
 
         speakBtn.onclick = handleSpeech;
 
-        // SPACE key to trigger speech
-        this._spaceHandler = this.input.keyboard.on('keydown-SPACE', handleSpeech);
+        // Keyboard shortcuts
+        this._speechKeyHandler = (e) => {
+            if (challengeComplete) return;
+            if (e.code === 'Space') {
+                e.preventDefault();
+                handleSpeech();
+            }
+            if (e.code === 'KeyP') handlePractice();
+        };
+        document.addEventListener('keydown', this._speechKeyHandler);
+    }
 
-        // P key for practice
-        this._practiceHandler = this.input.keyboard.on('keydown-P', () => {
-            practiceBtn.click();
-        });
-
-        // Skip button (for testing / if speech isn't working)
-        // TODO: Remove in production or make teacher-configurable
+    _cleanupSpeechListeners() {
+        if (this._speechKeyHandler) {
+            document.removeEventListener('keydown', this._speechKeyHandler);
+            this._speechKeyHandler = null;
+        }
     }
 
     /**
@@ -350,6 +436,7 @@ class CityScene extends Phaser.Scene {
      */
     _giveClues(npc, dialog) {
         npc.markTalkedTo();
+        this._cleanupDialogListeners();
 
         const cityData = CITIES[GameState.currentCity];
         const dialogBox = document.getElementById('dialog-box');
@@ -361,7 +448,6 @@ class CityScene extends Phaser.Scene {
 
         const clueTexts = [];
 
-        // Appearance clue
         if (dialog.clueAppearance) {
             clueTexts.push(dialog.clueAppearance.text);
             const isNew = clueManager.addAppearanceClue(
@@ -371,10 +457,10 @@ class CityScene extends Phaser.Scene {
             );
             if (isNew) {
                 scoreSystem.award('New clue found', ScoreSystem.POINTS.CLUE_FOUND);
+                audioSystem.playClueFound();
             }
         }
 
-        // Destination clue
         if (dialog.clueDestination) {
             clueTexts.push(dialog.clueDestination.text);
             const isNew = clueManager.addDestinationClue(
@@ -386,6 +472,7 @@ class CityScene extends Phaser.Scene {
                     text: dialog.clueDestination.text,
                     city: cityData.name
                 });
+                audioSystem.playClueFound();
             }
         }
 
@@ -393,7 +480,6 @@ class CityScene extends Phaser.Scene {
             clueTexts.push('Hmm, that is all I know. Good luck, detective!');
         }
 
-        // Add farewell
         clueTexts.push(dialog.farewell);
 
         let step = 0;
@@ -401,17 +487,23 @@ class CityScene extends Phaser.Scene {
 
         const advanceClue = () => {
             step++;
+            audioSystem.playDialogAdvance();
             if (step < clueTexts.length) {
                 dialogText.textContent = clueTexts[step];
             } else {
                 dialogBox.classList.add('hidden');
+                this._cleanupDialogListeners();
                 this._endDialog();
             }
         };
 
-        this.input.keyboard.once('keydown-ENTER', advanceClue);
-        this.input.keyboard.once('keydown-SPACE', advanceClue);
-        dialogBox.addEventListener('click', advanceClue, { once: true });
+        this._dialogClickHandler = () => advanceClue();
+        this._dialogKeyHandler = (e) => {
+            if (e.key === 'Enter' || e.key === ' ') advanceClue();
+        };
+
+        dialogBox.addEventListener('click', this._dialogClickHandler);
+        document.addEventListener('keydown', this._dialogKeyHandler);
     }
 
     /**
@@ -421,11 +513,14 @@ class CityScene extends Phaser.Scene {
         this.isInDialog = false;
         this.currentNPC = null;
         this.player.unfreeze();
+        this._cleanupDialogListeners();
 
-        // Check if all NPCs in this city have been talked to
+        // Save session after each NPC interaction
+        progressManager.saveSession();
+
         const allTalked = this.npcs.every(npc => npc.hasBeenTalkedTo);
-        if (allTalked) {
-            // Show hint to go back to map
+        if (allTalked && !this._allTalkedShown) {
+            this._allTalkedShown = true;
             this.add.text(400, 555, 'All NPCs talked to! Return to the World Map.', {
                 fontSize: '11px',
                 fontFamily: 'Courier New',
@@ -435,11 +530,11 @@ class CityScene extends Phaser.Scene {
             }).setOrigin(0.5).setDepth(20).setScrollFactor(0);
         }
 
-        // Check if case should proceed to accusation
         const caseData = GameState.currentCase;
-        if (GameState.currentCityIndex >= caseData.cityChain.length) {
-            // All correct cities visited — show accusation option
+        if (GameState.currentCityIndex >= caseData.cityChain.length && !this._accuseShown) {
+            this._accuseShown = true;
             this.time.delayedCall(1000, () => {
+                audioSystem.playAccuse();
                 const accuseText = this.add.text(400, 300, '[ Ready to make your accusation? Click here! ]', {
                     fontSize: '14px',
                     fontFamily: 'Courier New',
@@ -450,6 +545,7 @@ class CityScene extends Phaser.Scene {
                     .setInteractive({ useHandCursor: true });
 
                 accuseText.on('pointerdown', () => {
+                    audioSystem.playClick();
                     this._cleanup();
                     this.scene.start('AccusationScene');
                 });
@@ -470,12 +566,18 @@ class CityScene extends Phaser.Scene {
      */
     _toggleNotebook() {
         const modal = document.getElementById('notebook-modal');
+        const isHidden = modal.classList.contains('hidden');
+
         modal.classList.toggle('hidden');
 
-        // Set up tab switching
+        if (isHidden) {
+            audioSystem.playNotebookOpen();
+        }
+
         const tabs = document.querySelectorAll('#notebook-tabs .tab');
         tabs.forEach(tab => {
             tab.onclick = () => {
+                audioSystem.playClick();
                 tabs.forEach(t => t.classList.remove('active'));
                 tab.classList.add('active');
                 document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
@@ -483,85 +585,38 @@ class CityScene extends Phaser.Scene {
             };
         });
 
-        // Close button
         document.getElementById('notebook-close').onclick = () => {
+            audioSystem.playClick();
             modal.classList.add('hidden');
         };
-    }
-
-    /**
-     * Generate a simple city map with tiles
-     */
-    _generateCityMap(cityData, mapWidth, mapHeight) {
-        const tileKey = `tile_${GameState.currentCity}`;
-        const tileSize = 32;
-
-        // Ground
-        for (let x = 0; x < mapWidth; x += tileSize) {
-            for (let y = 0; y < mapHeight; y += tileSize) {
-                this.add.image(x + tileSize / 2, y + tileSize / 2, tileKey).setDepth(0);
-            }
-        }
-
-        // Paths (cross pattern through city)
-        for (let x = 0; x < mapWidth; x += tileSize) {
-            this.add.image(x + tileSize / 2, mapHeight / 2, 'tile_path').setDepth(1);
-            this.add.image(x + tileSize / 2, mapHeight / 2 + tileSize, 'tile_path').setDepth(1);
-        }
-        for (let y = 0; y < mapHeight; y += tileSize) {
-            this.add.image(mapWidth / 2, y + tileSize / 2, 'tile_path').setDepth(1);
-            this.add.image(mapWidth / 2 + tileSize, y + tileSize / 2, 'tile_path').setDepth(1);
-        }
-
-        // Buildings (decorative rectangles)
-        const buildingPositions = [
-            { x: 100, y: 100, w: 80, h: 60 },
-            { x: 600, y: 100, w: 70, h: 80 },
-            { x: 100, y: 400, w: 60, h: 70 },
-            { x: 620, y: 420, w: 90, h: 60 },
-            { x: 300, y: 100, w: 50, h: 50 }
-        ];
-
-        buildingPositions.forEach(pos => {
-            const building = this.add.rectangle(
-                pos.x, pos.y, pos.w, pos.h, 0x555566
-            ).setDepth(2);
-            // Simple roof
-            this.add.rectangle(pos.x, pos.y - pos.h / 2 + 4, pos.w + 10, 8, 0x664433)
-                .setDepth(3);
-        });
-
-        // City landmark text
-        this.add.text(mapWidth / 2, 80, cityData.description, {
-            fontSize: '10px',
-            fontFamily: 'Courier New',
-            color: '#8a8a9a',
-            stroke: '#000000',
-            strokeThickness: 3,
-            align: 'center'
-        }).setOrigin(0.5).setDepth(20).setScrollFactor(0);
     }
 
     /**
      * Clean up before leaving scene
      */
     _cleanup() {
-        // Remove keyboard listeners
-        if (this._spaceHandler) this._spaceHandler.removeAllListeners?.();
-        if (this._practiceHandler) this._practiceHandler.removeAllListeners?.();
+        this._cleanupDialogListeners();
+        this._cleanupSpeechListeners();
 
-        // Hide modals
+        if (this._saveInterval) this._saveInterval.destroy();
+
         document.getElementById('speech-modal')?.classList.add('hidden');
         document.getElementById('notebook-modal')?.classList.add('hidden');
         document.getElementById('dialog-box')?.classList.add('hidden');
 
-        // Destroy NPCs
         this.npcs.forEach(npc => npc.destroy());
         this.npcs = [];
 
         if (this.player) {
             this.player.destroy();
             this.player = null;
+        }
+
+        // Reset touch control callbacks
+        if (window.touchControls) {
+            touchControls.onInteract = null;
+            touchControls.onNotebook = null;
+            touchControls.onPractice = null;
         }
     }
 }

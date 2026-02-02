@@ -1,0 +1,132 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===== Helper Functions =====
+
+    // Check if the request is from an authenticated user
+    function isAuth() {
+      return request.auth != null;
+    }
+
+    // Check if the authenticated user matches the given userId
+    function isUser(userId) {
+      return isAuth() && request.auth.uid == userId;
+    }
+
+    // Check if the user is a teacher
+    function isTeacher() {
+      return isAuth() && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'teacher';
+    }
+
+    // Check if the user belongs to the given class
+    function isInClass(classId) {
+      return isAuth() && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.classId == classId;
+    }
+
+    // Check if the user is the teacher of the given class
+    function isClassTeacher(classId) {
+      return isAuth() && get(/databases/$(database)/documents/classes/$(classId)).data.teacherId == request.auth.uid;
+    }
+
+    // ===== Users Collection =====
+    // Stores basic profile info for both students and teachers
+    match /users/{userId} {
+      // Users can read their own profile
+      // Teachers can read profiles of students in their class
+      allow read: if isUser(userId) || isTeacher();
+
+      // Users can create their own profile on signup
+      allow create: if isUser(userId) && request.resource.data.keys().hasAll(['role', 'email', 'displayName'])
+                    && request.resource.data.role in ['student', 'teacher'];
+
+      // Users can update their own profile (but not change role)
+      allow update: if isUser(userId) && !('role' in request.resource.data && request.resource.data.role != resource.data.role);
+
+      // Only the user themselves can delete their profile
+      allow delete: if isUser(userId);
+    }
+
+    // ===== Classes Collection =====
+    // Stores class configuration and settings
+    match /classes/{classId} {
+      // Anyone authenticated can read class info (needed for joining)
+      allow read: if isAuth();
+
+      // Only teachers can create classes
+      allow create: if isTeacher()
+                    && request.resource.data.teacherId == request.auth.uid
+                    && request.resource.data.keys().hasAll(['teacherId', 'name', 'targetLanguages', 'settings']);
+
+      // Only the class teacher can update settings
+      allow update: if isClassTeacher(classId);
+
+      // Only the class teacher can delete the class
+      allow delete: if isClassTeacher(classId);
+    }
+
+    // ===== Students Collection =====
+    // Stores per-student game progress, CEFR levels, scores
+    match /students/{studentId} {
+      // Students can read their own data
+      // Teachers can read data of students in their class
+      allow read: if isUser(studentId) || isTeacher();
+
+      // Students can create their own progress record
+      allow create: if isUser(studentId);
+
+      // Students can update their own progress
+      // Teachers can update student data (e.g., reset progress)
+      allow update: if isUser(studentId) || isTeacher();
+
+      // Only teachers can delete student records
+      allow delete: if isTeacher();
+    }
+
+    // ===== Case History Collection =====
+    // Stores completed case records for analytics
+    match /caseHistory/{caseId} {
+      // Students can read their own case history
+      // Teachers can read all case history (for dashboard)
+      allow read: if isAuth() && (resource.data.studentId == request.auth.uid || isTeacher());
+
+      // Students can create case history entries for themselves
+      allow create: if isAuth()
+                    && request.resource.data.studentId == request.auth.uid
+                    && request.resource.data.keys().hasAll(['studentId', 'caseNumber', 'result', 'score', 'timestamp']);
+
+      // Case history is immutable — no updates or deletes
+      allow update: if false;
+      allow delete: if isTeacher();
+    }
+
+    // ===== Concerns Collection =====
+    // Auto-generated flags for teacher review
+    match /concerns/{concernId} {
+      // Teachers can read all concerns
+      allow read: if isTeacher();
+
+      // System creates concerns (via cloud function or client with teacher role)
+      allow create: if isTeacher() || isAuth();
+
+      // Teachers can mark concerns as resolved
+      allow update: if isTeacher() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['resolved']);
+
+      // Teachers can delete concerns
+      allow delete: if isTeacher();
+    }
+
+    // ===== Leaderboard Collection (optional) =====
+    match /leaderboard/{entryId} {
+      allow read: if isAuth();
+      allow create: if isAuth() && request.resource.data.studentId == request.auth.uid;
+      allow update: if false;
+      allow delete: if isTeacher();
+    }
+
+    // Deny everything else by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

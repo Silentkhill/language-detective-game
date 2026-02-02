@@ -492,6 +492,250 @@ const CITIES = {
                 }
             }
         ]
+    },
+    lisbon: {
+        name: 'Lisbon',
+        country: 'Portugal',
+        language: 'Portuguese',
+        speechCode: 'pt-PT',
+        mapX: 330,
+        mapY: 230,
+        description: 'A hilly coastal city famous for its trams and pastéis de nata.',
+        hint: 'a hilly city by the ocean where colorful trams climb steep streets',
+        tileColor: 0xCCAA77,
+        npcs: [
+            {
+                id: 'joao',
+                name: 'João',
+                role: 'Tram Driver',
+                x: 200,
+                y: 290,
+                portrait: 'npc_tram',
+                dialog: {
+                    greeting: 'Olá! Welcome aboard the famous Tram 28!',
+                    noInfo: 'I was driving the tram all day. I did not see anyone suspicious.',
+                    hasClue: 'Someone jumped off my tram without paying and ran down the hill!',
+                    clueAppearance: null,
+                    clueDestination: null,
+                    farewell: 'Adeus! Boa sorte, detective!'
+                }
+            },
+            {
+                id: 'maria',
+                name: 'Maria',
+                role: 'Pastry Chef',
+                x: 500,
+                y: 220,
+                portrait: 'npc_pastry',
+                dialog: {
+                    greeting: 'Olá! Would you like a fresh pastel de nata?',
+                    noInfo: 'I have been baking all morning. I did not notice anyone unusual.',
+                    hasClue: 'Someone came in and asked me to hide a package behind the counter!',
+                    clueAppearance: null,
+                    clueDestination: null,
+                    farewell: 'Adeus! May the sweet taste of success find you!'
+                }
+            },
+            {
+                id: 'pedro',
+                name: 'Pedro',
+                role: 'Fado Singer',
+                x: 350,
+                y: 430,
+                portrait: 'npc_singer',
+                dialog: {
+                    greeting: 'Olá! I sing Fado music here every evening.',
+                    noInfo: 'I was practicing my songs. My eyes were closed, I saw nothing.',
+                    hasClue: 'I saw someone hiding behind the Fado house, whispering into a phone!',
+                    clueAppearance: null,
+                    clueDestination: null,
+                    farewell: 'Adeus! May Fado guide your heart to the truth!'
+                }
+            }
+        ]
+    },
+    mumbai: {
+        name: 'Mumbai',
+        country: 'India',
+        language: 'Hindi',
+        speechCode: 'hi-IN',
+        mapX: 540,
+        mapY: 290,
+        description: 'A bustling metropolis of Bollywood, street food, and vibrant markets.',
+        hint: 'a massive coastal city known for its film industry and spicy street food',
+        tileColor: 0xCC9955,
+        npcs: [
+            {
+                id: 'priya',
+                name: 'Priya',
+                role: 'Chai Vendor',
+                x: 210,
+                y: 280,
+                portrait: 'npc_chai',
+                dialog: {
+                    greeting: 'Namaste! The best chai in Mumbai, right here!',
+                    noInfo: 'I was making chai all day. I did not see anything unusual.',
+                    hasClue: 'Someone spilled their chai when they saw the police and ran off!',
+                    clueAppearance: null,
+                    clueDestination: null,
+                    farewell: 'Alvida! Shubh kamna, detective!'
+                }
+            },
+            {
+                id: 'raj',
+                name: 'Raj',
+                role: 'Rickshaw Driver',
+                x: 500,
+                y: 350,
+                portrait: 'npc_rickshaw',
+                dialog: {
+                    greeting: 'Namaste! Need a ride? I know every shortcut in Mumbai!',
+                    noInfo: 'I have been driving all around the city. Nobody suspicious in my rickshaw today.',
+                    hasClue: 'I drove someone to the train station who kept changing where they wanted to go!',
+                    clueAppearance: null,
+                    clueDestination: null,
+                    farewell: 'Alvida! Drive safe... I mean, investigate safe!'
+                }
+            },
+            {
+                id: 'anita',
+                name: 'Anita',
+                role: 'Bollywood Dance Teacher',
+                x: 360,
+                y: 440,
+                portrait: 'npc_bollywood',
+                dialog: {
+                    greeting: 'Namaste! I teach Bollywood dance to tourists!',
+                    noInfo: 'I was in the middle of a dance class. I did not notice anyone.',
+                    hasClue: 'Someone tried to blend into my dance class to hide from someone!',
+                    clueAppearance: null,
+                    clueDestination: null,
+                    farewell: 'Alvida! Dance your way to justice!'
+                }
+            }
+        ]
+    },
+    beijing: {
+        name: 'Beijing',
+        country: 'China',
+        language: 'Mandarin',
+        speechCode: 'zh-CN',
+        mapX: 640,
+        mapY: 200,
+        description: 'An ancient capital city with the Forbidden City and the Great Wall nearby.',
+        hint: 'a city with an ancient forbidden palace and a great wall stretching across mountains',
+        tileColor: 0xBB8866,
+        npcs: [
+            {
+                id: 'wei',
+                name: 'Wei',
+                role: 'Tea House Owner',
+                x: 190,
+                y: 290,
+                portrait: 'npc_tea',
+                dialog: {
+                    greeting: 'Nǐ hǎo! Welcome to my tea house. Please, sit and drink.',
+                    noInfo: 'I have been serving tea all day. I did not notice anyone suspicious.',
+                    hasClue: 'Someone came in asking for the strongest tea, hands shaking nervously!',
+                    clueAppearance: null,
+                    clueDestination: null,
+                    farewell: 'Zàijiàn! May wisdom guide your path!'
+                }
+            },
+            {
+                id: 'lian',
+                name: 'Lian',
+                role: 'Calligraphy Teacher',
+                x: 510,
+                y: 220,
+                portrait: 'npc_calligraphy',
+                dialog: {
+                    greeting: 'Nǐ hǎo! I teach the ancient art of calligraphy.',
+                    noInfo: 'I was focused on my brush strokes. I did not see anyone unusual.',
+                    hasClue: 'Someone asked me to write a note in Chinese so nobody else could read it!',
+                    clueAppearance: null,
+                    clueDestination: null,
+                    farewell: 'Zàijiàn! The brush reveals all truths!'
+                }
+            },
+            {
+                id: 'chen',
+                name: 'Chen',
+                role: 'Dumpling Chef',
+                x: 350,
+                y: 430,
+                portrait: 'npc_dumpling',
+                dialog: {
+                    greeting: 'Nǐ hǎo! My dumplings are the best in Beijing!',
+                    noInfo: 'I was in the kitchen all morning. I did not see anyone outside.',
+                    hasClue: 'Someone ordered 50 dumplings to go and seemed desperate to leave quickly!',
+                    clueAppearance: null,
+                    clueDestination: null,
+                    farewell: 'Zàijiàn! May you catch them before they finish those dumplings!'
+                }
+            }
+        ]
+    },
+    moscow: {
+        name: 'Moscow',
+        country: 'Russia',
+        language: 'Russian',
+        speechCode: 'ru-RU',
+        mapX: 450,
+        mapY: 160,
+        description: 'A grand city of onion domes, Red Square, and long winters.',
+        hint: 'a grand city with colorful onion-domed buildings and a famous red square',
+        tileColor: 0x8888AA,
+        npcs: [
+            {
+                id: 'ivan',
+                name: 'Ivan',
+                role: 'Metro Guide',
+                x: 200,
+                y: 280,
+                portrait: 'npc_metro',
+                dialog: {
+                    greeting: 'Zdravstvuyte! The Moscow Metro is the most beautiful in the world!',
+                    noInfo: 'I was underground all day. I did not see anyone suspicious up here.',
+                    hasClue: 'Someone was running through the metro stations changing trains constantly!',
+                    clueAppearance: null,
+                    clueDestination: null,
+                    farewell: 'Do svidaniya! Good luck, detective!'
+                }
+            },
+            {
+                id: 'natasha',
+                name: 'Natasha',
+                role: 'Matryoshka Seller',
+                x: 510,
+                y: 220,
+                portrait: 'npc_matryoshka',
+                dialog: {
+                    greeting: 'Zdravstvuyte! Would you like a beautiful matryoshka doll?',
+                    noInfo: 'I have been painting dolls all day. I did not notice anyone unusual.',
+                    hasClue: 'Someone tried to buy my largest matryoshka — I think they wanted to hide something inside!',
+                    clueAppearance: null,
+                    clueDestination: null,
+                    farewell: 'Do svidaniya! Like a matryoshka, truth has many layers!'
+                }
+            },
+            {
+                id: 'dmitri',
+                name: 'Dmitri',
+                role: 'Ice Cream Vendor',
+                x: 360,
+                y: 440,
+                portrait: 'npc_ice_cream',
+                dialog: {
+                    greeting: 'Zdravstvuyte! Russians eat ice cream even in winter!',
+                    noInfo: 'I was scooping ice cream all day. I did not see anyone suspicious.',
+                    hasClue: 'Someone threw money at me and took three ice creams without waiting for change!',
+                    clueAppearance: null,
+                    clueDestination: null,
+                    farewell: 'Do svidaniya! Stay cool, detective!'
+                }
+            }
+        ]
     }
 };
 

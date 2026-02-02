@@ -191,6 +191,94 @@ const PHRASES = {
             { foreign: 'Susanghan saram eul bon jeok isseoyo?', english: 'Have you seen a suspicious person?', phonetic: 'soo-SAHNG-hahn SAH-rahm eul bohn juhk ee-SUH-yoh' },
             { foreign: 'Jeoneun hyeongsa imnida, dowajuseyo', english: 'I am a detective, please help me', phonetic: 'juh-NEUN HYUNG-sah eem-NEE-dah, DOH-wah-joo-SAY-yoh' }
         ]
+    },
+    'pt-PT': {
+        word: [
+            { foreign: 'Olá', english: 'Hello', phonetic: 'oh-LAH' },
+            { foreign: 'Obrigado', english: 'Thank you', phonetic: 'oh-bree-GAH-doo' },
+            { foreign: 'Sim', english: 'Yes', phonetic: 'SEEM' },
+            { foreign: 'Não', english: 'No', phonetic: 'NOWNG' },
+            { foreign: 'Por favor', english: 'Please', phonetic: 'por-fah-VOR' },
+            { foreign: 'Adeus', english: 'Goodbye', phonetic: 'ah-DAY-oosh' },
+            { foreign: 'Desculpe', english: 'Excuse me', phonetic: 'desh-KOOL-peh' },
+            { foreign: 'Detective', english: 'Detective', phonetic: 'deh-TEK-teev' }
+        ],
+        phrase: [
+            { foreign: 'Olá, sou detective', english: 'Hello, I am a detective', phonetic: 'oh-LAH, soh deh-TEK-teev' },
+            { foreign: 'Muito obrigado', english: 'Thank you very much', phonetic: 'MWEEN-too oh-bree-GAH-doo' },
+            { foreign: 'Procuro alguém', english: 'I am looking for someone', phonetic: 'proh-KOO-roo ahl-GAYM' },
+            { foreign: 'Pode ajudar-me?', english: 'Can you help me?', phonetic: 'POH-deh ah-zhoo-DAR-meh' }
+        ],
+        sentence: [
+            { foreign: 'Olá, procuro uma pessoa suspeita', english: 'Hello, I am looking for a suspicious person', phonetic: 'oh-LAH, proh-KOO-roo OO-mah peh-SOH-ah soosh-PAY-tah' },
+            { foreign: 'Viu alguém suspeito por aqui?', english: 'Have you seen anyone suspicious around here?', phonetic: 'VEE-oo ahl-GAYM soosh-PAY-too por ah-KEE' }
+        ]
+    },
+    'hi-IN': {
+        word: [
+            { foreign: 'Namaste', english: 'Hello', phonetic: 'nah-mah-STAY' },
+            { foreign: 'Dhanyavaad', english: 'Thank you', phonetic: 'dhahn-yah-VAHD' },
+            { foreign: 'Haan', english: 'Yes', phonetic: 'HAHN' },
+            { foreign: 'Nahin', english: 'No', phonetic: 'nah-HEEN' },
+            { foreign: 'Kripaya', english: 'Please', phonetic: 'KRIH-pah-yah' },
+            { foreign: 'Alvida', english: 'Goodbye', phonetic: 'ahl-vee-DAH' },
+            { foreign: 'Maaf kijiye', english: 'Excuse me', phonetic: 'MAHF kee-jee-yay' },
+            { foreign: 'Jasoos', english: 'Detective', phonetic: 'jah-SOOS' }
+        ],
+        phrase: [
+            { foreign: 'Namaste, main jasoos hoon', english: 'Hello, I am a detective', phonetic: 'nah-mah-STAY, MAYN jah-SOOS HOON' },
+            { foreign: 'Bahut dhanyavaad', english: 'Thank you very much', phonetic: 'bah-HOOT dhahn-yah-VAHD' },
+            { foreign: 'Main kisi ko dhundh raha hoon', english: 'I am looking for someone', phonetic: 'MAYN KIH-see koh DHOONDH RAH-hah HOON' },
+            { foreign: 'Kya aap meri madad kar sakte hain?', english: 'Can you help me?', phonetic: 'kyah AHP meh-REE mah-DAHD kar SAHK-teh HAYN' }
+        ],
+        sentence: [
+            { foreign: 'Kya aapne koi sandigdh vyakti dekha?', english: 'Have you seen a suspicious person?', phonetic: 'kyah AHP-neh koy sahn-DIGDH VYAHK-tee DEK-hah' },
+            { foreign: 'Namaste, main jasoos hoon, kripaya madad kijiye', english: 'Hello, I am a detective, please help me', phonetic: 'nah-mah-STAY, MAYN jah-SOOS HOON, KRIH-pah-yah mah-DAHD kee-jee-yay' }
+        ]
+    },
+    'zh-CN': {
+        word: [
+            { foreign: 'Nǐ hǎo', english: 'Hello', phonetic: 'nee-HOW' },
+            { foreign: 'Xièxiè', english: 'Thank you', phonetic: 'syeh-SYEH' },
+            { foreign: 'Shì', english: 'Yes', phonetic: 'SHIH' },
+            { foreign: 'Bù', english: 'No', phonetic: 'BOO' },
+            { foreign: 'Qǐng', english: 'Please', phonetic: 'CHING' },
+            { foreign: 'Zàijiàn', english: 'Goodbye', phonetic: 'DZAI-jee-en' },
+            { foreign: 'Duìbuqǐ', english: 'Excuse me', phonetic: 'DWAY-boo-chee' },
+            { foreign: 'Zhēntàn', english: 'Detective', phonetic: 'JUHN-tahn' }
+        ],
+        phrase: [
+            { foreign: 'Nǐ hǎo, wǒ shì zhēntàn', english: 'Hello, I am a detective', phonetic: 'nee-HOW, woh SHIH JUHN-tahn' },
+            { foreign: 'Fēicháng gǎnxiè', english: 'Thank you very much', phonetic: 'fay-CHAHNG gahn-SYEH' },
+            { foreign: 'Wǒ zài zhǎo yī gè rén', english: 'I am looking for someone', phonetic: 'woh DZAI JAOW ee guh REN' },
+            { foreign: 'Nǐ néng bāng wǒ ma?', english: 'Can you help me?', phonetic: 'nee NUNG bahng woh MAH' }
+        ],
+        sentence: [
+            { foreign: 'Nǐ yǒu méiyǒu kàn dào kěyí de rén?', english: 'Have you seen a suspicious person?', phonetic: 'nee YOH may-YOH kahn DOW kuh-YEE duh REN' },
+            { foreign: 'Wǒ shì zhēntàn, qǐng bāng bāng wǒ', english: 'I am a detective, please help me', phonetic: 'woh SHIH JUHN-tahn, CHING bahng bahng WOH' }
+        ]
+    },
+    'ru-RU': {
+        word: [
+            { foreign: 'Zdravstvuyte', english: 'Hello', phonetic: 'ZDRAHST-voo-yeh' },
+            { foreign: 'Spasibo', english: 'Thank you', phonetic: 'spah-SEE-boh' },
+            { foreign: 'Da', english: 'Yes', phonetic: 'DAH' },
+            { foreign: 'Nyet', english: 'No', phonetic: 'NYET' },
+            { foreign: 'Pozhaluysta', english: 'Please', phonetic: 'pah-ZHAH-loo-stah' },
+            { foreign: 'Do svidaniya', english: 'Goodbye', phonetic: 'dah-svee-DAH-nee-yah' },
+            { foreign: 'Izvinite', english: 'Excuse me', phonetic: 'eez-vee-NEE-tyeh' },
+            { foreign: 'Detektiv', english: 'Detective', phonetic: 'deh-tek-TEEV' }
+        ],
+        phrase: [
+            { foreign: 'Zdravstvuyte, ya detektiv', english: 'Hello, I am a detective', phonetic: 'ZDRAHST-voo-yeh, yah deh-tek-TEEV' },
+            { foreign: 'Bolshoye spasibo', english: 'Thank you very much', phonetic: 'bahl-SHOY-eh spah-SEE-boh' },
+            { foreign: 'Ya ishchu cheloveka', english: 'I am looking for someone', phonetic: 'yah ee-SHCHOO cheh-lah-VYE-kah' },
+            { foreign: 'Vy mozhete mne pomoch?', english: 'Can you help me?', phonetic: 'VIH MOH-zheh-tyeh mnyeh pah-MOCH' }
+        ],
+        sentence: [
+            { foreign: 'Vy videli podozritelnogo cheloveka?', english: 'Have you seen a suspicious person?', phonetic: 'VIH VEE-dyeh-lee pah-dah-ZREE-tyel-nah-vah cheh-lah-VYE-kah' },
+            { foreign: 'Ya detektiv, pozhaluysta pomogite mne', english: 'I am a detective, please help me', phonetic: 'yah deh-tek-TEEV, pah-ZHAH-loo-stah pah-mah-GEE-tyeh MNYEH' }
+        ]
     }
 };
 
